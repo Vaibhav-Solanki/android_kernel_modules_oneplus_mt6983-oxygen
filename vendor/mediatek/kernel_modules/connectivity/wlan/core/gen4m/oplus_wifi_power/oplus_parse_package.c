@@ -37,14 +37,30 @@ uint16_t oplusStatsParseUDPInfo(struct sk_buff *skb, uint8_t *pucEthBody)
 uint16_t oplusStatsParseIPV4Info(struct sk_buff *skb, uint8_t *pucEthBody)
 {
     /* IP header without options */
-    uint8_t ucIpProto = pucEthBody[9];
-    uint8_t ucIpVersion =
+    uint16_t packageType = ETH_P_IPV4;
+    uint8_t ucIpProto;
+    uint8_t ucIpVersion;
+    uint16_t u2IpId;
+
+    if (!skb || !pucEthBody) {
+        return packageType;
+    }
+
+    if ((uint8_t *)pucEthBody < skb->data) {
+        return packageType;
+    }
+
+    if (skb->len < (pucEthBody - skb->data) + 20) {
+        return packageType;
+    }
+
+    ucIpProto = pucEthBody[9];
+    ucIpVersion =
         (pucEthBody[0] & IPVH_VERSION_MASK)
             >> IPVH_VERSION_OFFSET;
-    uint16_t u2IpId = pucEthBody[4] << 8 | pucEthBody[5];
-    uint16_t packageType = ETH_P_IPV4;
+    u2IpId = pucEthBody[4] << 8 | pucEthBody[5];
 
-    if (ucIpVersion != IPVERSION) {
+    if (ucIpVersion != IPVERSION || !skb || !pucEthBody) {
         return packageType;
     }
 
@@ -54,6 +70,10 @@ uint16_t oplusStatsParseIPV4Info(struct sk_buff *skb, uint8_t *pucEthBody)
             packageType = IP_PRO_ICMP;
             break;
         }
+        case IP_PRO_TCP: {
+            packageType = IP_PRO_TCP;
+            break;
+        }
         case IP_PRO_UDP: {
             packageType = oplusStatsParseUDPInfo(skb, pucEthBody);
             break;
@@ -61,6 +81,7 @@ uint16_t oplusStatsParseIPV4Info(struct sk_buff *skb, uint8_t *pucEthBody)
         default:
             break;
     }
+    DBGLOG(RX, INFO, "wake ipv4 pkttype is %d\n", packageType);
     return packageType;
 }
 
