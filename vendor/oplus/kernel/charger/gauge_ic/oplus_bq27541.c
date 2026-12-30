@@ -1896,7 +1896,7 @@ static int bq27541_get_battery_mvolts(void)
 				break;
 			else
 				usleep_range(10000, 10000);
-			chg_err("voltage out of range,retry=%d,voltage=%d", retry, volt);
+			pr_debug("voltage out of range,retry=%d,voltage=%d\n", retry, volt);
 		} while (retry--);
 
 		if (gauge_ic->batt_bq28z610) {
@@ -1942,7 +1942,7 @@ static int bq27541_get_sub_battery_mvolts(void)
 				break;
 			else
 				usleep_range(10000, 10000);
-			chg_err("voltage out of range,retry=%d,voltage=%d", retry, volt);
+			pr_debug("voltage out of range,retry=%d,voltage=%d\n", retry, volt);
 		} while (retry--);
 
 		if (sub_gauge_ic->batt_bq28z610) {

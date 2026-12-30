@@ -2280,8 +2280,11 @@ static int kbase_mmu_update_pages_no_flush(struct kbase_device *kbdev, struct kb
 				phys[i], flags, MIDGARD_MMU_BOTTOMLEVEL,
 				group_id);
 
-		kbdev->mmu_mode->set_num_valid_entries(
-			pgd_page, num_of_valid_entries + count);
+		/* These entries were valid before the update, so the count stays as it is
+		 * (as in later driver releases). Adding count here overran the counter and
+		 * raised a warning each boot when the firmware's shared pages were remapped.
+		 */
+		kbdev->mmu_mode->set_num_valid_entries(pgd_page, num_of_valid_entries);
 
 		phys += count;
 		vpfn += count;
